@@ -24,9 +24,14 @@ int main() {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-  GLfloat vertices[] = {-0.5f, -0.5f, 0.0f,  //
-                        0.5f,  -0.5f, 0.0f,  //
-                        0.0f,  0.5f,  0.0f}; //
+  GLfloat vertices[] = {
+      0.0f, 0.0f, 0.0f, //
+      0.5f,  0.0f, 0.0f, //
+      0.25f,  0.5f,  0.0f, //
+      0.0f, 0.0f, 0.0f, //
+      -0.5f,  0.0f, 0.0f, //
+      -0.25f,  0.5f,  0.0f,
+  }; //
 
   unsigned int VBO;
   glGenBuffers(1, &VBO);
@@ -93,6 +98,7 @@ int main() {
     glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawArrays(GL_TRIANGLES, 3, 3);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
