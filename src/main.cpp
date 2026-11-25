@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <iostream>
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
-void processInput();
+void processInput(GLFWwindow *window);
 int main() {
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -86,6 +86,7 @@ int main() {
   glDeleteShader(fragmentShader);
 
   while (!glfwWindowShouldClose(window)) {
+    processInput(window);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
@@ -101,4 +102,9 @@ int main() {
 }
 void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
   glViewport(0, 0, width, height);
+}
+void processInput(GLFWwindow *window) {
+  if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
+    glfwSetWindowShouldClose(window, GLFW_TRUE);
+  }
 }
