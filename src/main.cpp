@@ -24,9 +24,12 @@ int main() {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-  GLfloat vertices[] = {-0.5f, -0.5f, 0.0f,  //
-                        0.5f,  -0.5f, 0.0f,  //
-                        0.0f,  0.5f,  0.0f}; //
+  GLfloat vertices[] = {0.0f, 0.0f, 0.0f,  //
+                        0.5f,  0.0f, 0.0f,  //
+                        0.25f,  0.5f,  0.0f,  //
+                        0.0f, 0.0f, 0.0f,  //
+                        -0.5f, 0.0f, 0.0f,  //
+                        -0.25f,  0.5f,  0.0f}; //
 
   unsigned int VBO;
   glGenBuffers(1, &VBO);
@@ -73,25 +76,43 @@ int main() {
     std::cout << infoLog << "\n";
   }
 
-  unsigned int shaderProgram = glCreateProgram();
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
-  glLinkProgram(shaderProgram);
+  const char *fragmentShaderSource2 =
+      "#version 330 core\n"
+      "out vec4 FragColor;\n"
+      "void main()\n"
+      "{FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);}\0";
+  int fragmentShader2 = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragmentShader2, 1, &fragmentShaderSource2, NULL);
+  glCompileShader(fragmentShader2);
+  glGetShaderiv(fragmentShader2, GL_COMPILE_STATUS, &success);
+  if (!success) {
+    glGetShaderInfoLog(fragmentShader2, 512, NULL, infoLog);
+    std::cout << "ERROR in FRAGMENT Shader\n";
+    std::cout << infoLog << "\n";
+  }
 
-  glUseProgram(shaderProgram);
-  glBindVertexArray(VAO);
-  glDrawArrays(GL_TRIANGLES, 0, 3);
+  unsigned int shaderProgram = glCreateProgram();
+  unsigned int shaderProgram2 = glCreateProgram();
+  glAttachShader(shaderProgram, vertexShader);
+  glAttachShader(shaderProgram2, vertexShader);
+  glAttachShader(shaderProgram, fragmentShader);
+  glAttachShader(shaderProgram2, fragmentShader2);
+  glLinkProgram(shaderProgram);
+  glLinkProgram(shaderProgram2);
 
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
+  glDeleteShader(fragmentShader2);
 
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
+    glUseProgram(shaderProgram2);
+    glDrawArrays(GL_TRIANGLES, 3, 3);
+    glUseProgram(shaderProgram);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glfwSwapBuffers(window);
