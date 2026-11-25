@@ -24,10 +24,14 @@ int main() {
   glViewport(0, 0, 800, 600);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-  GLfloat vertices[] = {-0.5f, -0.5f, 0.0f,  //
-                        0.5f,  -0.5f, 0.0f,  //
-                        0.0f,  0.5f,  0.0f}; //
-
+  GLfloat vertices[] = {
+      0.5f,  0.5f,  0.0f, //
+      -0.5f, 0.5f,  0.0f, //
+      0.5f,  -0.5f, 0.0f, //
+      -0.5f, -0.5f, 0.0f  //
+  }; //
+  unsigned int indices[] = {0, 1, 2, //
+                            1, 2, 3};
   unsigned int VBO;
   glGenBuffers(1, &VBO);
   unsigned int VAO;
@@ -38,6 +42,12 @@ int main() {
   glBindVertexArray(VAO);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
   glEnableVertexAttribArray(0);
+
+  unsigned int EBO;
+  glGenBuffers(1, &EBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+               GL_STATIC_DRAW); // Copydata
 
   const char *vertexShaderSource =
       "#version 330 core\n"
@@ -78,13 +88,10 @@ int main() {
   glAttachShader(shaderProgram, fragmentShader);
   glLinkProgram(shaderProgram);
 
-  glUseProgram(shaderProgram);
-  glBindVertexArray(VAO);
-  glDrawArrays(GL_TRIANGLES, 0, 3);
-
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 
+  glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -92,7 +99,9 @@ int main() {
 
     glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glBindVertexArray(VAO);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
