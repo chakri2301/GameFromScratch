@@ -1,6 +1,7 @@
 #include "../include/glad/glad.h"
 #include "shader.h"
 #include <GLFW/glfw3.h>
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
@@ -28,10 +29,10 @@ int main() {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   GLfloat vertices[] = {
-      0.5f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f, //
-      -0.5f, 0.5f,  0.0f, 0.0f, 1.0f, 0.0f, //
-      0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, //
-      -0.5f, -0.5f, 0.0f, 1.0f, 1.0f, 1.0f, //
+      0.1f,  0.1f,  0.0f, 1.0f, 0.58f, 0.0f, //
+      -0.1f, 0.1f,  0.0f, 1.0f, 1.0f, 1.0f, //
+      0.1f, -0.1f, 0.0f, 0.0f, 0.0f, 1.0f, //
+      -0.1f,  -0.1f, 0.0f, 0.024f, 0.749f, 0.024f, //
   }; //
   unsigned int indices[] = {0, 1, 2, //
                             1, 2, 3};
@@ -43,8 +44,8 @@ int main() {
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
                GL_STATIC_DRAW); // Copydata
   glBindVertexArray(VAO);
-  glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
-  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
                         (void *)(3 * sizeof(float)));
   glEnableVertexAttribArray(0);
   glEnableVertexAttribArray(1);
@@ -63,12 +64,11 @@ int main() {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    // float timeValue = glfwGetTime();
-    // float val = (std::sin(timeValue) * 2.0f) + 0.5f;
-    // int colorUniformLocation = glGetUniformLocation(shaderProgram, "color");
+    float timeValue = glfwGetTime();
+    float val = std::sin(timeValue);
 
     shaderProgram.use();
-//    glUniform4f(colorUniformLocation, val, 0.0f, 0.0f, 1.0f);
+    shaderProgram.setFloat("offset", val);
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
