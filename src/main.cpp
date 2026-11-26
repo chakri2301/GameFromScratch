@@ -1,5 +1,6 @@
 #include "../include/glad/glad.h"
 #include <GLFW/glfw3.h>
+#include <KHR/khrplatform.h>
 #include <cmath>
 #include <cstddef>
 #include <iostream>
@@ -28,10 +29,10 @@ int main() {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   GLfloat vertices[] = {
-      0.5f,  0.5f,  0.0f, //
-      -0.5f, 0.5f,  0.0f, //
-      0.5f,  -0.5f, 0.0f, //
-      -0.5f, -0.5f, 0.0f  //
+      0.5f,  0.5f,  0.0f, 1.0f, 0.0f, 0.0f, //
+      -0.5f, 0.5f,  0.0f, 0.0f, 1.0f, 0.0f, //
+      0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, //
+      -0.5f, -0.5f, 0.0f, 1.0f, 1.0f, 1.0f, //
   }; //
   unsigned int indices[] = {0, 1, 2, //
                             1, 2, 3};
@@ -43,8 +44,11 @@ int main() {
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
                GL_STATIC_DRAW); // Copydata
   glBindVertexArray(VAO);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+  glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
+  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+                        (void *)(3 * sizeof(float)));
   glEnableVertexAttribArray(0);
+  glEnableVertexAttribArray(1);
 
   unsigned int EBO;
   glGenBuffers(1, &EBO);
@@ -55,9 +59,12 @@ int main() {
   const char *vertexShaderSource =
       "#version 330 core\n"
       "layout (location = 0) in vec3 aPos;\n"
+      "layout (location = 1) in vec3 color;\n"
+      "out vec3 outColor;"
       "void main()\n"
       "{\n"
       "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+      "   outColor = color;"
       "}\0";
   unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
   glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
@@ -73,10 +80,10 @@ int main() {
 
   const char *fragmentShaderSource = "#version 330 core\n"
                                      "out vec4 FragColor;\n"
-                                     "uniform vec4 color;"
+                                     "in vec3 outColor;"
                                      "void main()\n"
                                      "{\n"
-                                     "FragColor = color;\n"
+                                     "FragColor = vec4(outColor, 1.0f);\n"
                                      "}\0";
   int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
   glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
@@ -102,13 +109,12 @@ int main() {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    float timeValue = glfwGetTime();
-    float val = (std::sin(timeValue) * 2.0f) + 0.5f;
-    int colorUniformLocation = glGetUniformLocation(shaderProgram, "color");
-
+    // float timeValue = glfwGetTime();
+    // float val = (std::sin(timeValue) * 2.0f) + 0.5f;
+    // int colorUniformLocation = glGetUniformLocation(shaderProgram, "color");
 
     glUseProgram(shaderProgram);
-    glUniform4f(colorUniformLocation, val, 0.0f, 0.0f, 1.0f);
+//    glUniform4f(colorUniformLocation, val, 0.0f, 0.0f, 1.0f);
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
