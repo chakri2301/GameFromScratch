@@ -1,16 +1,19 @@
 #include "../include/glad/glad.h"
 #include <GLFW/glfw3.h>
+#include <cmath>
 #include <cstddef>
 #include <iostream>
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
+void getInfo();
 int main() {
   glfwInit();
+  // getInfo();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
   glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
   glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
   // glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-  GLFWwindow *window = glfwCreateWindow(800, 600, "LearnOpenGL", NULL, NULL);
+  GLFWwindow *window = glfwCreateWindow(800, 800, "LearnOpenGL", NULL, NULL);
   if (window == NULL) {
     std::cout << "Failed to create GLFW window" << std::endl;
     glfwTerminate();
@@ -68,11 +71,13 @@ int main() {
     std::cout << infoLog << "\n";
   }
 
-  const char *fragmentShaderSource =
-      "#version 330 core\n"
-      "out vec4 FragColor;\n"
-      "void main()\n"
-      "{FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);}\0";
+  const char *fragmentShaderSource = "#version 330 core\n"
+                                     "out vec4 FragColor;\n"
+                                     "uniform vec4 color;"
+                                     "void main()\n"
+                                     "{\n"
+                                     "FragColor = color;\n"
+                                     "}\0";
   int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
   glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
   glCompileShader(fragmentShader);
@@ -91,13 +96,19 @@ int main() {
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
 
-  glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+  // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    float timeValue = glfwGetTime();
+    float val = (std::sin(timeValue) * 2.0f) + 0.5f;
+    int colorUniformLocation = glGetUniformLocation(shaderProgram, "color");
+
+
     glUseProgram(shaderProgram);
+    glUniform4f(colorUniformLocation, val, 0.0f, 0.0f, 1.0f);
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -116,4 +127,9 @@ void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
     glfwSetWindowShouldClose(window, GLFW_TRUE);
   }
+}
+void getInfo() {
+  int nAttributes;
+  glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nAttributes);
+  std::cout << "Max GL attributes " << nAttributes << "\n";
 }
