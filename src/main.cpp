@@ -1,7 +1,6 @@
 #include "../include/glad/glad.h"
+#include "shader.h"
 #include <GLFW/glfw3.h>
-#include <KHR/khrplatform.h>
-#include <cmath>
 #include <cstddef>
 #include <iostream>
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
@@ -55,53 +54,8 @@ int main() {
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW); // Copydata
-
-  const char *vertexShaderSource =
-      "#version 330 core\n"
-      "layout (location = 0) in vec3 aPos;\n"
-      "layout (location = 1) in vec3 color;\n"
-      "out vec3 outColor;"
-      "void main()\n"
-      "{\n"
-      "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-      "   outColor = color;"
-      "}\0";
-  unsigned int vertexShader = glCreateShader(GL_VERTEX_SHADER);
-  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-  glCompileShader(vertexShader);
-  int success;
-  char infoLog[512];
-  glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-  if (!success) {
-    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-    std::cout << "ERROR in VERTEX Shader\n";
-    std::cout << infoLog << "\n";
-  }
-
-  const char *fragmentShaderSource = "#version 330 core\n"
-                                     "out vec4 FragColor;\n"
-                                     "in vec3 outColor;"
-                                     "void main()\n"
-                                     "{\n"
-                                     "FragColor = vec4(outColor, 1.0f);\n"
-                                     "}\0";
-  int fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-  glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-  glCompileShader(fragmentShader);
-  glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
-  if (!success) {
-    glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-    std::cout << "ERROR in FRAGMENT Shader\n";
-    std::cout << infoLog << "\n";
-  }
-
-  unsigned int shaderProgram = glCreateProgram();
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
-  glLinkProgram(shaderProgram);
-
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
+  
+  shader shaderProgram("src/vertex.vs", "src/fragment.fs");
 
   // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
   while (!glfwWindowShouldClose(window)) {
@@ -113,7 +67,7 @@ int main() {
     // float val = (std::sin(timeValue) * 2.0f) + 0.5f;
     // int colorUniformLocation = glGetUniformLocation(shaderProgram, "color");
 
-    glUseProgram(shaderProgram);
+    shaderProgram.use();
 //    glUniform4f(colorUniformLocation, val, 0.0f, 0.0f, 1.0f);
     glBindVertexArray(VAO);
     // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
