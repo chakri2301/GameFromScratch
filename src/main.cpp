@@ -1,9 +1,10 @@
 #include "../include/glad/glad.h"
 #include "shader.h"
 #include <GLFW/glfw3.h>
-#include <cmath>
 #include <cstddef>
 #include <iostream>
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
 void getInfo();
@@ -29,13 +30,28 @@ int main() {
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
   GLfloat vertices[] = {
-      0.1f,  0.1f,  0.0f, 1.0f, 0.58f, 0.0f, //
-      -0.1f, 0.1f,  0.0f, 1.0f, 1.0f, 1.0f, //
-      0.1f, -0.1f, 0.0f, 0.0f, 0.0f, 1.0f, //
-      -0.1f,  -0.1f, 0.0f, 0.024f, 0.749f, 0.024f, //
+      // 3- vertices 3 - colors 2- texture
+      0.5f,  -0.433f, 0.0f, /*  */ 1.0f, 0.0f, 0.0f, /*  */ 1.0,  0.0,   //
+      0.0f,  0.433f,  0.0f, /*  */ 0.0f, 1.0f, 0.0f, /*  */ 0.5,  0.866, //
+      -0.5f, -0.433f, 0.0f, /*  */ 0.0f, 0.0f, 1.0f, /*  */ 0.0, 0.0    //
   }; //
-  unsigned int indices[] = {0, 1, 2, //
-                            1, 2, 3};
+
+  unsigned int texture;
+  glGenTextures(1, &texture);
+  glBindTexture(GL_TEXTURE_2D, texture);
+  int tWidth, tHeight, nrChannels;
+  stbi_set_flip_vertically_on_load(true);
+  unsigned char *data =
+      stbi_load("textures/penguin.jpg", &tWidth, &tHeight, &nrChannels, 0);
+  if (data) {
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, tWidth, tHeight, 0, GL_RGB,
+                 GL_UNSIGNED_BYTE, data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+  } else {
+    std::cout << "Error loading image data\n";
+    return 0;
+  }
+  stbi_image_free(data);
   unsigned int VBO;
   glGenBuffers(1, &VBO);
   unsigned int VAO;
@@ -44,19 +60,16 @@ int main() {
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
                GL_STATIC_DRAW); // Copydata
   glBindVertexArray(VAO);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void *)0);
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float),
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
                         (void *)(3 * sizeof(float)));
+  glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
+                        (void *)(6 * sizeof(float)));
   glEnableVertexAttribArray(0);
   glEnableVertexAttribArray(1);
+  glEnableVertexAttribArray(2);
 
-  unsigned int EBO;
-  glGenBuffers(1, &EBO);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-               GL_STATIC_DRAW); // Copydata
-  
-  shader shaderProgram("src/vertex.vs", "src/fragment.fs");
+  shader shaderProgram("src/vertex.vs", "src/fragment.glsl");
 
   // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
   while (!glfwWindowShouldClose(window)) {
@@ -64,15 +77,10 @@ int main() {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    float timeValue = glfwGetTime();
-    float val = std::sin(timeValue);
-
     shaderProgram.use();
-    shaderProgram.setFloat("offset", val);
+    glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(VAO);
-    // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-    glBindVertexArray(VAO);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glfwSwapBuffers(window);
     glfwPollEvents();

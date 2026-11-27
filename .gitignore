@@ -2,3 +2,5 @@
 include/
 *.out
 src/glad.c
+texture.zip
+src/stb_image.h
