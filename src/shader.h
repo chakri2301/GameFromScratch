@@ -8,6 +8,7 @@ class shader {
   unsigned int ID;
 
 public:
+  unsigned int getID() const { return ID; }
   shader(const char *vertexPath, const char *fragmentPath) {
     std::string vertexCode;
     std::string fragmentCode;
