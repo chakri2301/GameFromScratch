@@ -101,12 +101,12 @@ int main() {
       glGetUniformLocation(shaderProgram.getID(), "offset");
 
   glm::mat4 trans = glm::mat4(1.0f);
-  trans = glm::rotate(trans, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+  trans = glm::rotate(trans, glm::radians(45.0f), glm::vec3(0.0, 0.0, 1.0));
   trans = glm::translate(trans, glm::vec3(0.5f, 0.0f, 0.0f));
 
   glm::mat4 trans2 = glm::mat4(1.0f);
-  trans2 = glm::translate(trans2, glm::vec3(0.5f, 0.0f, 0.0f));
-  trans2 = glm::rotate(trans2, glm::radians(90.0f), glm::vec3(0.0, 0.0, 1.0));
+  trans2 = glm::rotate(trans2, glm::radians(-45.0f), glm::vec3(0.0, 0.0, 1.0));
+  trans2 = glm::translate(trans2, glm::vec3(-0.5f, 0.0f, 0.0f));
 
   unsigned int transformUniformLoc =
       glGetUniformLocation(shaderProgram.getID(), "transform");
