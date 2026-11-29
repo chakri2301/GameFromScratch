@@ -1,8 +1,8 @@
 #include "../include/glad/glad.h"
 #include "shader.h"
 #include <GLFW/glfw3.h>
-#include <cmath>
 #include <cstddef>
+#include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/vector_float3.hpp>
@@ -38,12 +38,47 @@ int main() {
   glViewport(0, 0, 800, 800);
   glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-  GLfloat vertices[] = {
-      // 3- vertices 3 - colors 2- texture
-      0.5f,  -0.433f, 0.0f, /*  */ 1.0f, 0.0f, 0.0f, /*  */ 1.0, 0.0, //
-      0.0f,  0.433f,  0.0f, /*  */ 0.0f, 1.0f, 0.0f, /*  */ 0.5, 1.0, //
-      -0.5f, -0.433f, 0.0f, /*  */ 0.0f, 0.0f, 1.0f, /*  */ 0.0, 0.0  //
-  }; //
+  float vertices[] = {-0.5f, -0.5f, -0.5f, 0.0f, 0.0f, //
+                      0.5f,  -0.5f, -0.5f, 1.0f, 0.0f, //
+                      0.5f,  0.5f,  -0.5f, 1.0f, 1.0f, //
+                      0.5f,  0.5f,  -0.5f, 1.0f, 1.0f, //
+                      -0.5f, 0.5f,  -0.5f, 0.0f, 1.0f, //
+                      -0.5f, -0.5f, -0.5f, 0.0f, 0.0f, //
+
+                      -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, //
+                      0.5f,  -0.5f, 0.5f,  1.0f, 0.0f, //
+                      0.5f,  0.5f,  0.5f,  1.0f, 1.0f, //
+                      0.5f,  0.5f,  0.5f,  1.0f, 1.0f, //
+                      -0.5f, 0.5f,  0.5f,  0.0f, 1.0f, //
+                      -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, //
+
+                      -0.5f, 0.5f,  0.5f,  1.0f, 0.0f, //
+                      -0.5f, 0.5f,  -0.5f, 1.0f, 1.0f, //
+                      -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, //
+                      -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, //
+                      -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, //
+                      -0.5f, 0.5f,  0.5f,  1.0f, 0.0f, //
+
+                      0.5f,  0.5f,  0.5f,  1.0f, 0.0f, //
+                      0.5f,  0.5f,  -0.5f, 1.0f, 1.0f, //
+                      0.5f,  -0.5f, -0.5f, 0.0f, 1.0f, //
+                      0.5f,  -0.5f, -0.5f, 0.0f, 1.0f, //
+                      0.5f,  -0.5f, 0.5f,  0.0f, 0.0f, //
+                      0.5f,  0.5f,  0.5f,  1.0f, 0.0f, //
+
+                      -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, //
+                      0.5f,  -0.5f, -0.5f, 1.0f, 1.0f, //
+                      0.5f,  -0.5f, 0.5f,  1.0f, 0.0f, //
+                      0.5f,  -0.5f, 0.5f,  1.0f, 0.0f, //
+                      -0.5f, -0.5f, 0.5f,  0.0f, 0.0f, //
+                      -0.5f, -0.5f, -0.5f, 0.0f, 1.0f, //
+
+                      -0.5f, 0.5f,  -0.5f, 0.0f, 1.0f, //
+                      0.5f,  0.5f,  -0.5f, 1.0f, 1.0f, //
+                      0.5f,  0.5f,  0.5f,  1.0f, 0.0f, //
+                      0.5f,  0.5f,  0.5f,  1.0f, 0.0f, //
+                      -0.5f, 0.5f,  0.5f,  0.0f, 0.0f, //
+                      -0.5f, 0.5f,  -0.5f, 0.0f, 1.0f};
 
   unsigned int texture;
   glGenTextures(1, &texture);
@@ -77,6 +112,7 @@ int main() {
   }
   stbi_image_free(data);
   stbi_image_free(data2);
+
   unsigned int VBO;
   glGenBuffers(1, &VBO);
   unsigned int VAO;
@@ -85,11 +121,9 @@ int main() {
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices,
                GL_STATIC_DRAW); // Copydata
   glBindVertexArray(VAO);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void *)0);
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
+  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
                         (void *)(3 * sizeof(float)));
-  glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),
-                        (void *)(6 * sizeof(float)));
   glEnableVertexAttribArray(0);
   glEnableVertexAttribArray(1);
   glEnableVertexAttribArray(2);
@@ -97,41 +131,36 @@ int main() {
   shaderProgram.use();
   shaderProgram.setInt("ourTexture1", 0);
   shaderProgram.setInt("ourTexture2", 1);
-  unsigned int uniformLoc =
-      glGetUniformLocation(shaderProgram.getID(), "offset");
 
-  glm::mat4 trans = glm::mat4(1.0f);
-  trans = glm::rotate(trans, glm::radians(45.0f), glm::vec3(0.0, 0.0, 1.0));
-  trans = glm::translate(trans, glm::vec3(0.5f, 0.0f, 0.0f));
+  glm::mat4 model = glm::mat4(1.0f);
+  model = glm::rotate(model, glm::radians(45.0f), glm::vec3(1, 0, 0));
+  glm::mat4 view = glm::mat4(1.0f);
+  view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+  glm::mat4 projection = glm::mat4(1.0f);
+  projection =
+      glm::perspective(glm::radians(45.0f), 800.0f / 800.0f, 0.1f, 100.0f);
 
-  glm::mat4 trans2 = glm::mat4(1.0f);
-  trans2 = glm::rotate(trans2, glm::radians(-45.0f), glm::vec3(0.0, 0.0, 1.0));
-  trans2 = glm::translate(trans2, glm::vec3(-0.5f, 0.0f, 0.0f));
-
-  unsigned int transformUniformLoc =
-      glGetUniformLocation(shaderProgram.getID(), "transform");
+  unsigned int projectionUni =
+      glGetUniformLocation(shaderProgram.getID(), "projection");
+  unsigned int viewUni = glGetUniformLocation(shaderProgram.getID(), "view");
+  unsigned int modelUni = glGetUniformLocation(shaderProgram.getID(), "model");
 
   // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+  glEnable(GL_DEPTH_TEST);
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    float time = glfwGetTime();
-    float val = sin(time);
-    // system("clear");
-    // std::cout << val << "\n";
-    // glActiveTexture(GL_TEXTURE0);
-    // glBindTexture(GL_TEXTURE_2D, texture);
-    // glActiveTexture(GL_TEXTURE1);
-    // glBindTexture(GL_TEXTURE_2D, texture2);
     shaderProgram.use();
-    glUniform1f(uniformLoc, val);
-    glUniformMatrix4fv(transformUniformLoc, 1, GL_FALSE, glm::value_ptr(trans));
+    model = glm::rotate(model, (float)glfwGetTime() * glm::radians(0.1f),
+                        glm::vec3(0.5f, 1.0f, 0.0f));
+    glUniformMatrix4fv(modelUni, 1, GL_FALSE, glm::value_ptr(model));
+    glUniformMatrix4fv(viewUni, 1, GL_FALSE, glm::value_ptr(view));
+    glUniformMatrix4fv(projectionUni, 1, GL_FALSE, glm::value_ptr(projection));
+
     glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
-    glUniformMatrix4fv(transformUniformLoc, 1, GL_FALSE, glm::value_ptr(trans2));
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawArrays(GL_TRIANGLES, 0, 36);
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
