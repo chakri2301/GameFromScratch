@@ -14,6 +14,7 @@
 #include <iostream>
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
+
 void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 void processInput(GLFWwindow *window);
 void getInfo();
@@ -133,9 +134,13 @@ int main() {
   shaderProgram.setInt("ourTexture2", 1);
 
   glm::mat4 model = glm::mat4(1.0f);
+  model = glm::translate(model, glm::vec3(-1.5, 0, 0));
   model = glm::rotate(model, glm::radians(45.0f), glm::vec3(1, 0, 0));
+  glm::mat4 model2 = glm::mat4(1.0f);
+  model2 = glm::translate(model2, glm::vec3(+1.5, 0, -1.5));
+  model2 = glm::rotate(model2, glm::radians(45.0f), glm::vec3(1, 1, 0));
   glm::mat4 view = glm::mat4(1.0f);
-  view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
+  view = glm::translate(view, glm::vec3(0.0f, 0.0f, -6.0f));
   glm::mat4 projection = glm::mat4(1.0f);
   projection =
       glm::perspective(glm::radians(45.0f), 800.0f / 800.0f, 0.1f, 100.0f);
@@ -146,21 +151,31 @@ int main() {
   unsigned int modelUni = glGetUniformLocation(shaderProgram.getID(), "model");
 
   // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+  glActiveTexture(GL_TEXTURE0);
   glEnable(GL_DEPTH_TEST);
+  glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     shaderProgram.use();
-    model = glm::rotate(model, (float)glfwGetTime() * glm::radians(0.1f),
+    glBindVertexArray(VAO);
+
+    model = glm::rotate(model, (float)glm::radians(1.0f),
                         glm::vec3(0.5f, 1.0f, 0.0f));
+    model2 = glm::rotate(model2, (float)glfwGetTime() * glm::radians(0.1f),
+                         glm::vec3(0.0f, -1.0f, 0.5f));
+
     glUniformMatrix4fv(modelUni, 1, GL_FALSE, glm::value_ptr(model));
     glUniformMatrix4fv(viewUni, 1, GL_FALSE, glm::value_ptr(view));
     glUniformMatrix4fv(projectionUni, 1, GL_FALSE, glm::value_ptr(projection));
-
-    glBindVertexArray(VAO);
+    glBindTexture(GL_TEXTURE_2D, texture);
     glDrawArrays(GL_TRIANGLES, 0, 36);
+
+    glBindTexture(GL_TEXTURE_2D, texture2);
+    glUniformMatrix4fv(modelUni, 1, GL_FALSE, glm::value_ptr(model2));
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+
     glfwSwapBuffers(window);
     glfwPollEvents();
   }
@@ -168,7 +183,7 @@ int main() {
   return 0;
 }
 void framebuffer_size_callback(GLFWwindow *window, int width, int height) {
-  glViewport(0, 0, width, height);
+  // glViewport(0, 0, width, height);
 }
 void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
