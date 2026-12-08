@@ -1,10 +1,8 @@
 #version 330 core
 out vec4 FragColor;
-in vec2 texCoord;
-
-uniform sampler2D ourTexture1;
-uniform sampler2D ourTexture2;
+uniform vec3 objColor;
+uniform vec3 lightColor;
 void main()
 {
-    FragColor = texture(ourTexture1, texCoord);
+    FragColor = vec4(objColor*lightColor, 1.0f);
 }
